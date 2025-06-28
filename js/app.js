@@ -8,7 +8,6 @@ let inputSintomas = document.querySelector('#sintomas');
 let formulario = document.querySelector('#nueva-cita');
 let contenedorCitas = document.querySelector('.mostrar-citas');
 
-console.log(contenedorCitas)
 inputMascota.addEventListener('change',datosCitas);
 inputPropietario.addEventListener('change',datosCitas);
 inputTelefono.addEventListener('change',datosCitas);
@@ -54,7 +53,7 @@ class Notificacion{
 
         alerta.textContent = this.texto;
 
-        formulario.parentElement.insertBefore(alerta,formulario)
+        formulario.parentElement.insertBefore(alerta,formulario);
 
         //eliminar la alerta transcurridos 3 segundos.
         setTimeout(()=>{
@@ -72,32 +71,46 @@ class AdminCita{
 
     agregar(cita){
         this.citas = [...this.citas, cita]
-        console.log(this.citas);
+        this.mostrar()
     }
 
     mostrar(){
-        this.citas.forEach((c) =>{
-            let divCita = document.createElement('DIV');
-            divCita.classList.add('mx-3',
-                            'my-4',
-                            'bg-white',
-                            'shadow-sm',       
-                            'py-4',
-                            'px-3',
-                            'rounded',
-        );
 
-        let divMascota = document.createElement('P');
-        divMascota.classList.add('fw-normal',
-                            'mb-3',
-                            'text-scondary',
-                            'text-capitalize',
-        );
-        divMascota.innerHTML = `<span class ="font-bold uppercase">${c.mascota}</span>`
+        while(contenedorCitas.firstChild){
+            contenedorCitas.removeChild(contenedorCitas.firstChild);
+        }
+        this.citas.forEach(cita => {
+            const divCita = document.createElement('div');
+            divCita.classList.add('container', 'my-4', 'p-4', 'bg-white', 'shadow', 'rounded');
 
-        divCita.appendChild(divMascota)
-        contenedorCitas.appendChild(divCita);
-        })
+            const paciente = document.createElement('p');
+            paciente.classList.add('mb-3', 'text-secondary');
+            paciente.innerHTML = `<strong class="text-uppercase">Paciente:</strong> ${cita.mascota}`;
+
+            const propietario = document.createElement('p');
+            propietario.classList.add('mb-3', 'text-secondary');
+            propietario.innerHTML = `<strong class="text-uppercase">Propietario:</strong> ${cita.propietario}`;
+
+            const email = document.createElement('p');
+            email.classList.add('mb-3', 'text-secondary');
+            email.innerHTML = `<strong class="text-uppercase">E-mail:</strong> ${cita.telefono}`;
+
+            const fecha = document.createElement('p');
+            fecha.classList.add('mb-3', 'text-secondary');
+            fecha.innerHTML = `<strong class="text-uppercase">Fecha:</strong> ${cita.fecha}`;
+
+            const sintomas = document.createElement('p');
+            sintomas.classList.add('mb-3', 'text-secondary');
+            sintomas.innerHTML = `<strong class="text-uppercase">Síntomas:</strong> ${cita.sintomas}`;
+
+            // Agregar al HTML
+            divCita.appendChild(paciente);
+            divCita.appendChild(propietario);
+            divCita.appendChild(email);
+            divCita.appendChild(fecha);
+            divCita.appendChild(sintomas);
+            contenedorCitas.appendChild(divCita);
+        });
     }
 }
 
@@ -105,7 +118,7 @@ function datosCitas(e){
     datosPaciente[e.target.name] = e.target.value;
 }
 
-let citas = new AdminCita(datosPaciente);
+let citas = new AdminCita();
 
 function enviarCita(e){
     e.preventDefault();
@@ -118,8 +131,8 @@ function enviarCita(e){
 
         return;
 
-    }else{
+    } else {
        citas.agregar(datosPaciente);
-       citas.mostrar()
+       formulario.reset();
     }
 }
