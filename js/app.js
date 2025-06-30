@@ -132,7 +132,24 @@ function enviarCita(e){
         return;
 
     } else {
-       citas.agregar(datosPaciente);
+       citas.agregar({...datosPaciente});
        formulario.reset();
+       reiniciarObjeto();
+       new Notificacion({
+        tipo:'exito',
+        texto:'registro guardado con exito.'
+       })
     }
+}
+
+function reiniciarObjeto(){
+
+    Object.assign(datosPaciente,{
+        mascota:'',
+        propietario:'',
+        telefono:'',
+        fecha:'',
+        hora:'',
+        sintomas:''
+    })
 }
