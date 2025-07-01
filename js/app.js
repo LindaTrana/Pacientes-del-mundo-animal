@@ -15,9 +15,12 @@ inputFecha.addEventListener('change',datosCitas);
 inputHora.addEventListener('change',datosCitas);
 inputSintomas.addEventListener('change',datosCitas);
 
-formulario.addEventListener('submit', enviarCita)
+formulario.addEventListener('submit', enviarCita);
+
+let editado = false;
 
 let datosPaciente ={
+    id:generarId(),
     mascota:'',
     propietario:'',
     telefono:'',
@@ -66,12 +69,17 @@ class Notificacion{
 
 class AdminCita{
     constructor(){
-        this.citas = []
+        this.citas = [];
     }
 
     agregar(cita){
-        this.citas = [...this.citas, cita]
-        this.mostrar()
+        this.citas = [...this.citas, cita];
+        this.mostrar();
+    }
+
+    editar(citaActualizada){
+        this.citas = this.citas.map(cita => cita.id == citaActualizada.id ? citaActualizada : cita)
+        this.mostrar();
     }
 
     mostrar(){
@@ -91,9 +99,9 @@ class AdminCita{
             propietario.classList.add('mb-3', 'text-secondary');
             propietario.innerHTML = `<strong class="text-uppercase">Propietario:</strong> ${cita.propietario}`;
 
-            const email = document.createElement('p');
-            email.classList.add('mb-3', 'text-secondary');
-            email.innerHTML = `<strong class="text-uppercase">E-mail:</strong> ${cita.telefono}`;
+            const telefono = document.createElement('p');
+            telefono.classList.add('mb-3', 'text-secondary');
+            telefono.innerHTML = `<strong class="text-uppercase">E-mail:</strong> ${cita.telefono}`;
 
             const fecha = document.createElement('p');
             fecha.classList.add('mb-3', 'text-secondary');
@@ -103,12 +111,29 @@ class AdminCita{
             sintomas.classList.add('mb-3', 'text-secondary');
             sintomas.innerHTML = `<strong class="text-uppercase">Síntomas:</strong> ${cita.sintomas}`;
 
+            // botones eliminar y editar
+            const btnEditar = document.createElement('button');
+            btnEditar.classList.add('py-2', 'px-5', 'bg-primary', 'text-white', 'fw-bold', 'text-uppercase', 'rounded', 'd-flex', 'aling-items-center', 'gap-2', 'boton-editar');
+            btnEditar.innerHTML = 'Editar <svg fill="none" class="h-5 w-5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>'
+            const clone = {...cita}
+            btnEditar.onclick = () => editarPaciente(clone);
+
+            const btnEliminar = document.createElement('button');
+            btnEliminar.classList.add('py-2', 'px-5', 'bg-danger', 'text-white', 'fw-bold', 'text-uppercase', 'rounded', 'd-flex', 'aling-items-center', 'gap-2');
+            btnEliminar.innerHTML = 'Eliminar <svg fill="none" class="h-5 w-5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+
+            const contenedorBotones = document.createElement('DIV');
+            contenedorBotones.classList.add('d-flex','justify-content-between','mt-5');
+
+            contenedorBotones.appendChild(btnEditar);
+            contenedorBotones.appendChild(btnEliminar);
             // Agregar al HTML
             divCita.appendChild(paciente);
             divCita.appendChild(propietario);
-            divCita.appendChild(email);
+            divCita.appendChild(telefono);
             divCita.appendChild(fecha);
             divCita.appendChild(sintomas);
+            divCita.appendChild(contenedorBotones);
             contenedorCitas.appendChild(divCita);
         });
     }
@@ -118,6 +143,7 @@ function datosCitas(e){
     datosPaciente[e.target.name] = e.target.value;
 }
 
+//?INSTANCIA DE ADMINCITA
 let citas = new AdminCita();
 
 function enviarCita(e){
@@ -128,23 +154,31 @@ function enviarCita(e){
             tipo:'error',
             texto:'Todos los campos deben llenarse.'
         })
-
         return;
+    } 
 
+    if (editado){
+        citas.editar({...datosPaciente});
+        new Notificacion({
+            tipo:'exito',
+            texto:'registro guardado con exito.'
+        })
     } else {
-       citas.agregar({...datosPaciente});
-       formulario.reset();
-       reiniciarObjeto();
-       new Notificacion({
-        tipo:'exito',
-        texto:'registro guardado con exito.'
-       })
+        citas.agregar({...datosPaciente});
+        new Notificacion({
+            tipo:'exito',
+            texto:'Paciente registrado.'
+        })
     }
+
+    formulario.reset();
+    reiniciarObjeto();
 }
 
 function reiniciarObjeto(){
 
     Object.assign(datosPaciente,{
+        id:generarId(),
         mascota:'',
         propietario:'',
         telefono:'',
@@ -152,4 +186,21 @@ function reiniciarObjeto(){
         hora:'',
         sintomas:''
     })
+}
+
+function generarId(){
+    return Math.random().toString(36).substring(2) + Date.now();
+}
+
+function editarPaciente(cita){
+    Object.assign(datosPaciente,cita);
+
+    inputMascota.value =cita.mascota;
+    inputPropietario.value =cita.propietario;
+    inputFecha.value =cita.fecha;
+    inputHora.value =cita.hora;
+    inputTelefono.value =cita.telefono;
+    inputSintomas.value =cita.sintomas;
+
+    editado = true
 }
