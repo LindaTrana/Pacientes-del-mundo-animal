@@ -6,6 +6,7 @@ let inputHora = document.querySelector('#hora');
 let inputSintomas = document.querySelector('#sintomas');
 
 let formulario = document.querySelector('#nueva-cita');
+let formularioInput = document.querySelector('#nueva-cita input[type="submit"]');
 let contenedorCitas = document.querySelector('.mostrar-citas');
 
 inputMascota.addEventListener('change',datosCitas);
@@ -31,9 +32,9 @@ let datosPaciente ={
 
 class Notificacion{
     constructor({tipo, texto}){
-        this.texto = texto
-        this.tipo = tipo
-        this.mostrar()
+        this.texto = texto;
+        this.tipo = tipo;
+        this.mostrar();
     }
 
     mostrar(){
@@ -50,7 +51,7 @@ class Notificacion{
 
         // comprueba si ya existe alerta y eliminarla si exista.
         let alertaDuplicada = document.querySelector('.alert');
-        alertaDuplicada?.remove()
+        alertaDuplicada?.remove();
 
         this.tipo === 'error' ? alerta.classList.add('alert-danger') : alerta.classList.add('alert-success');
 
@@ -87,6 +88,7 @@ class AdminCita{
         while(contenedorCitas.firstChild){
             contenedorCitas.removeChild(contenedorCitas.firstChild);
         }
+
         this.citas.forEach(cita => {
             const divCita = document.createElement('div');
             divCita.classList.add('container', 'my-4', 'p-4', 'bg-white', 'shadow', 'rounded');
@@ -173,6 +175,8 @@ function enviarCita(e){
 
     formulario.reset();
     reiniciarObjeto();
+    formularioInput.value = 'Registrar paciente'
+    editado = false
 }
 
 function reiniciarObjeto(){
@@ -203,4 +207,6 @@ function editarPaciente(cita){
     inputSintomas.value =cita.sintomas;
 
     editado = true
+
+    formularioInput.value = 'Guardar cambios'
 }
