@@ -83,10 +83,27 @@ class AdminCita{
         this.mostrar();
     }
 
+    eliminar(id){
+        this.citas = this.citas.filter(cita => cita.id != id);
+        this.mostrar();
+        new Notificacion({
+            tipo:'error',
+            texto:'Se elimino el paciente.'
+        })
+    }
+
     mostrar(){
 
         while(contenedorCitas.firstChild){
             contenedorCitas.removeChild(contenedorCitas.firstChild);
+        }
+
+        if(this.citas.length === 0){
+            contenedorCitas.innerHTML = `
+                <h2 id="administra" class="mb-4">Administra tus Citas</h2>
+                <p id="citas" class="list-group lista-citas">No hay pacientes</p>
+            `;
+            return;
         }
 
         this.citas.forEach(cita => {
@@ -123,6 +140,7 @@ class AdminCita{
             const btnEliminar = document.createElement('button');
             btnEliminar.classList.add('py-2', 'px-5', 'bg-danger', 'text-white', 'fw-bold', 'text-uppercase', 'rounded', 'd-flex', 'aling-items-center', 'gap-2');
             btnEliminar.innerHTML = 'Eliminar <svg fill="none" class="h-5 w-5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+            btnEliminar.onclick = () => this.eliminar(cita.id);
 
             const contenedorBotones = document.createElement('DIV');
             contenedorBotones.classList.add('d-flex','justify-content-between','mt-5');
